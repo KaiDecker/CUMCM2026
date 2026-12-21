@@ -1,0 +1,1321 @@
+\documentclass[withoutpreface,bwprint]{cumcmthesis}
+\usepackage{cumcm2026}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{float}
+
+\title{基于一维径向传热传质的药材烘干过程研究}
+\tihao{A}
+\baominghao{（请填写报名号）}
+\schoolname{（请填写学校名称）}
+\membera{（请填写队员）}
+\memberb{（请填写队员）}
+\memberc{（请填写队员）}
+\supervisor{（请填写指导教师）}
+\yearinput{2026}
+\monthinput{8}
+\dayinput{30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+合理的干燥处理是保证药材品质、延长储存时间和提高加工效率的重要环节。热风烘干作为常见的干燥方式，其效果受到烘房温湿环境等因素的影响。本文利用数学模型描述药材烘干过程中温度和含水率的变化规律，为合理确定烘干时间提供理论依据。
+
+\textbf{针对问题一}，为描述预热平衡阶段药材内部温度和含水率的变化规律，本文在药材半径和热物性不变的条件下，建立柱坐标下的\textbf{一维非稳态传热模型}和\textbf{非线性传质模型}。数值求解时，采用\textbf{有限体积法}进行空间离散，采用\textbf{Kirchhoff 变换}处理扩散系数变化引起的传质方程非线性问题，并采用\textbf{变步长隐式 BDF 方法}进行时间积分。\textbf{特征参数分析}表明，药材内部热量的传播速度明显快于水分扩散速度。计算结果显示：$1800\,\mathrm{s}$ 时药材中心和表面温度分别为 $33.5753\,^{\circ}\mathrm C$ 和 $36.7856\,^{\circ}\mathrm C$，含水率分别为 $2.5500\,\mathrm{kg/kg}$ 和 $1.5102\,\mathrm{kg/kg}$。说明预热阶段热量已逐渐向药材内部传递，而水分损失仍主要集中在表面区域。
+
+\textbf{针对问题二}，为探究药材在预热平衡、恒温干燥完整过程中的状态变化，本文在药材物性随温度、含水率改变的条件下，为进一步反映温度与含水率之间的相互作用，建立\textbf{变物性传热传质耦合模型}。对烘房前 $4\,\mathrm h$ 的环境监测数据采用\textbf{分段线性插值}处理，取最后一小时观测数据的\textbf{平均值}作为后续环境条件并保持恒定；采用\textbf{有限体积法}、\textbf{Kirchhoff 变换}以及\textbf{变步长隐式 BDF 方法}完成数值求解。计算结果显示，在整个烘干过程中，药材内部水分达到均匀分布所需要的时间，明显长于温度需要的时间。以 $3\,\mathrm h$ 为例，药材中心与表面温度分别为 $49.8495\,^{\circ}\mathrm C$ 和 $49.9664\,^{\circ}\mathrm C$，二者基本接近；对应位置含水率则分别为 $1.7662\,\mathrm{kg/kg}$ 和 $1.0081\,\mathrm{kg/kg}$，二者存在明显差异。
+
+\textbf{针对问题三}，为确定药材各处含水率均低于 $0.15\,\mathrm{kg/kg}$ 所需的烘干时间，沿用问题二的\textbf{变物性传热传质模型}以及\textbf{环境边界处理方法}，即前 $4\,\mathrm h$ 采用\textbf{分段线性插值}，之后取最后 $1\,\mathrm h$ 环境数据\textbf{均值}进行恒定延拓。将药材内部各径向位置含水率的最大值作为判定依据，并建立\textbf{最大含水率首次达到目标值的事件函数}。数值求解继续采用\textbf{有限体积法}、\textbf{Kirchhoff 型通量}和\textbf{变步长隐式 BDF 方法}，并实时监测各径向节点含水率。结果发现药材中心含水率下降最慢，最后达到烘干要求，整个药材内部首次满足烘干要求的时间为\textbf{$57.4742\,\mathrm h$}。
+
+\textbf{针对问题四}，为研究药材失水收缩对烘干过程的影响，本文在沿用\textbf{一维径向传热传质模型}、\textbf{环境边界处理}及\textbf{数值求解方法}的基础上，进一步采用问题四相关经验公式，并引入附件给出的半径变化。由于药材半径随时间减小，通过\textbf{归一化径向坐标}将其转换为固定计算区域；同时依据干物质与水分守恒关系，建立收缩条件下的干基含水率控制方程。计算结果表明，考虑径向收缩后，药材内部各位置首次同时满足含水率要求的时间为 \textbf{$51.0922\,\mathrm h$} ，此时药材半径约为 \textbf{$1.2000\,\mathrm{cm}$}。
+
+\keywords{一维径向传热传质\quad 有限体积法\quad 变物性耦合\quad 线性插值\quad 归一化径向坐标}
+\end{abstract}
+
+\section{问题重述}
+
+\subsection{问题背景}
+
+干燥是中药材加工中的重要环节。药材干得过慢会降低生产效率、增加能耗，干燥过程控制不当又可能影响药材品质，因此掌握烘干过程和烘干时间具有实际意义。
+
+热风烘干是一种常见的药材干燥方式。烘干开始后，药材一方面不断吸收热量、温度逐渐升高，另一方面内部水分不断向外迁移。温度和含水率随时间变化的同时，随着烘干继续进行，药材本身的性质以及尺寸也可能发生变化，这些变化又会进一步影响药材内部温度和含水率。
+
+传统方法通常需要通过多次试验来确定合适的烘干条件，成本较高且耗时较长。因此，可以利用数学模型描述药材内部温度和含水率的变化，进而分析烘干规律，为判断烘干结束时间和改进烘干工艺提供参考。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\linewidth]{../outputs/figures/a_licorice_photo.jpeg}
+\caption{甘草药材实物图}
+\label{fig:licorice-photo}
+\end{figure}
+
+\subsection{问题提出}
+
+题目以长 $25\,\mathrm{cm}$、半径 $2\,\mathrm{cm}$ 的圆柱形药材为研究对象。烘干开始时，药材温度为 $28\,^{\circ}\mathrm C$，干基含水率为 $2.55\,\mathrm{kg/kg}$。根据题目给出的烘房环境数据、药材参数以及干燥过程中半径的变化情况，需要解决以下四个问题：
+
+\textbf{问题一：} 在烘干开始后的前 $1800\,\mathrm{s}$ 内，计算药材不同位置的温度和含水率，了解预热阶段药材内部的变化情况。
+
+\textbf{问题二：} 将研究时间扩展到整个烘干过程，并考虑药材的一些参数会随着温度和含水率发生变化，计算整个过程中药材内部温度和含水率的变化规律。
+
+\textbf{问题三：} 根据药材各处含水率均低于 $0.15\,\mathrm{kg/kg}$ 的要求，确定药材最早需要烘干多长时间才能达到标准。
+
+\textbf{问题四：} 进一步考虑药材在失水过程中会逐渐收缩，根据题目给出的半径变化数据，重新计算考虑尺寸变化后的烘干时间。
+
+\begin{figure}[H]
+\centering
+
+\includegraphics[width=0.98\linewidth]{../outputs/figures/a_problem_relation.jpg}
+
+\caption{各问题之间的关系}
+\label{fig:problem_relation}
+\end{figure}
+
+\section{问题分析}
+
+\subsection{问题一分析}
+
+问题一研究烘干开始后前 $1800\,\mathrm{s}$ 预热阶段内药材温度和含水率的径向变化。该阶段药材半径保持不变，热物性取常数，水分扩散系数仅与干基含水率有关，因此温度场与含水率场相互独立，可分别建立圆柱坐标下的一维非稳态径向传热方程和一维非线性径向传质方程（以干基含水率 $C$ 为状态变量）。求解时需重点处理圆柱中心的几何特性以及含水率相关扩散系数的非线性，并结合特征参数分析比较热量与水分的传递时间尺度。
+
+
+\subsection{问题二分析}
+
+问题二研究包含预热平衡和恒温干燥在内的整个烘干过程。题目规定两个阶段统一采用附录 3 的经验公式，因此本文对两个阶段采用相同的传热传质模型，从 $t=0$ 起连续求解，不同阶段的差异主要通过烘房温度和有效外部水分状态等边界条件的变化体现。由于热物性随含水率变化，而水分扩散系数同时受温度和含水率影响，温度场与含水率场由问题一中的相互独立转变为变物性驱动的间接双向热质耦合，需要同步求解其全过程演化。
+
+
+\subsection{问题三分析}
+
+问题三沿用问题二的传热传质模型，并进一步求解整个药材内部首次达到烘干要求的时刻。根据烘干要求，药材各处含水率应低于 $0.15\,\mathrm{kg/kg}$。我们取药材内部各位置含水率的最大值作为判定依据，将问题转化为整个药材内部约束下的首次满足烘干要求的时刻问题。同时，将该判据与平均含水率判据进行比较，以分析不同判定方式对烘干时间的影响。
+
+
+\subsection{问题四分析}
+
+问题四进一步考虑干燥过程中药材半径随时间减小。由于药材的实际计算范围会随着半径变化而不断缩小，直接在物理坐标 $r$ 下求解较为不便。为此，本文引入归一化径向坐标
+\[
+s=\frac{r}{R(t)},\qquad 0\le s\le1,
+\]
+即写成
+\[
+r=sR(t).
+\]
+这样，无论药材实际半径如何变化，其中心始终对应 $s=0$，表面始终对应 $s=1$，从而可以在固定的 $0\le s\le1$ 范围内进行计算。在此基础上建立考虑收缩影响的传热传质模型，并进一步确定药材的烘干时间。
+
+\section{模型假设与符号}
+
+\subsection{基本假设}
+
+为便于建立模型，并结合题目所给条件，作如下假设：
+
+\begin{enumerate}
+
+\item 将药材近似为轴向均匀的圆柱体，忽略轴向温度、含水率梯度以及圆柱两端的传热传质效应，仅考虑径向方向上的变化。
+
+\item 将药材在径向上视为等效均匀连续介质，各参数按照题目给出的经验公式确定，忽略内部组织差异对局部传热传质过程的影响。
+
+\item 将药材内部水分迁移等效为扩散过程，水分由内部向表面迁移，并通过药材表面与外界空气之间的传质作用排出，不再区分不同形式的水分迁移机制。
+
+\item 假设药材内部热量主要通过热传导传递，药材表面与外界热空气之间通过对流换热进行能量交换。由于题目未提供蒸发潜热等相关参数，模型中不单独考虑水分蒸发产生的吸热效应。
+
+\item 问题四仅考虑药材半径随时间发生的径向收缩。由于题目未提供轴向长度随时间变化的数据，本文不对轴向长度的变化作额外假设。
+
+\end{enumerate}
+
+\subsection{主要符号}
+
+本文主要使用的符号及含义见下表。
+
+\begin{table}[H]
+\centering
+\normalsize
+\caption*{主要符号及含义}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{
+    >{\centering\arraybackslash}p{0.18\linewidth}
+    p{0.53\linewidth}
+    >{\centering\arraybackslash}p{0.17\linewidth}
+}
+\toprule
+符号 & 含义 & 单位\\
+\midrule
+
+$t$
+& 烘干时间
+& s 或 h\\
+
+$r$
+& 药材内部某点到中心轴的径向距离
+& m\\
+
+$R(t)$
+& 药材在 $t$ 时刻的半径；前三问取 $R=0.02\,\mathrm m$
+& m\\
+
+$L(t)$
+& 药材轴向长度；仅给出初始长度 $L(0)=25\,\mathrm{cm}$，本文不拟合其时间变化
+& m\\
+
+$s=r/R(t)$
+& 问题四使用的归一化径向坐标，中心为 $s=0$，表面为 $s=1$
+& --\\
+
+$T(r,t)$
+& 药材内部温度
+& $^{\circ}\mathrm C$\\
+
+$T_\infty(t)$
+& 烘房空气温度
+& $^{\circ}\mathrm C$\\
+
+$T_s(t)$
+& 药材表面温度，即 $T(R(t),t)$
+& $^{\circ}\mathrm C$\\
+
+$C(r,t)=m_w/m_d$
+& 药材干基含水率；$m_w$、$m_d$ 为水分、干物质质量
+& kg/kg\\
+
+$C_s(t)$
+& 药材表面干基含水率，即 $C(R(t),t)$
+& kg/kg\\
+
+$C_a^{\rm eff}(t)$
+& 表面传质计算中使用的外界空气水分状态
+& kg/kg\\
+
+$\rho_{\rm eff}$
+& 问题二、四中题给经验有效体积密度公式 $\rho_{\rm eff}(C)$
+& $\mathrm{kg/m^3}$\\
+
+$\rho$
+& 问题一题给有效体积密度参数，取 $820\,\mathrm{kg/m^3}$
+& $\mathrm{kg/m^3}$\\
+
+$c_p$
+& 药材比热容
+& $\mathrm{J/(kg\cdot K)}$\\
+
+$k$
+& 药材热传导系数
+& $\mathrm{W/(m\cdot K)}$\\
+
+$D$
+& 药材内部水分扩散系数
+& $\mathrm{m^2/s}$\\
+
+$h$
+& 药材表面对流换热系数
+& $\mathrm{W/(m^2\cdot K)}$\\
+
+$\beta$
+& 药材表面的水分传质系数
+& $\mathrm{m/s}$\\
+
+$\rho_d$
+& 问题四守恒推导中使用的干物质密度
+& $\mathrm{kg/m^3}$\\
+
+\bottomrule
+\end{tabular}
+\end{table}
+注：仅用于局部推导或数值离散的辅助符号，均在首次出现处定义。
+
+\subsection{初始与边界条件}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{../outputs/figures/a_model_schematic.png}
+\caption{圆柱药材一维径向传热传质模型示意图}
+\label{fig:model-schematic}
+\end{figure}
+
+初始时刻，认为药材内部各位置具有相同的温度和含水率，因此有
+\begin{equation}
+T(r,0)=28\,^{\circ}\mathrm C,\qquad C(r,0)=2.55.
+\label{eq:init}
+\end{equation}
+
+由于药材关于中心轴对称，中心处不存在沿径向的温度和含水率变化，因此满足
+\begin{equation}
+\left.\frac{\partial T}{\partial r}\right|_{r=0}=0,\qquad
+\left.\frac{\partial C}{\partial r}\right|_{r=0}=0.
+\label{eq:centerBC}
+\end{equation}
+
+药材表面与烘房热空气之间同时发生热量交换和水分交换。以下记
+\[
+T_s(t)=T(R(t),t),\qquad C_s(t)=C(R(t),t),
+\]
+分别为药材表面温度和表面干基含水率。表面对流换热条件写为
+\begin{equation}
+-k\left.\frac{\partial T}{\partial r}\right|_{r=R(t)}
+=h(T_s-T_\infty),
+\label{eq:heatBC}
+\end{equation}
+其中 $T_\infty$ 为烘房空气温度。
+
+表面水分交换条件写为
+\begin{equation}
+-D\left.\frac{\partial C}{\partial r}\right|_{r=R(t)}
+=\beta(C_s-C_a^{\rm eff}),
+\label{eq:massBC}
+\end{equation}
+其中 $C_a^{\rm eff}$ 表示外界空气水分状态在传质边界中的等效取值。
+由于药材内部的干基含水率 $C$ 与空气中的水分状态具有不同的物理含义，需要药材的吸附等温关系等实验参数，才能在二者之间建立严格的平衡关系。
+但是题目未提供相关数据，本文不再引入缺乏参数依据的经验关系。
+
+表面对流换热系数和传质系数分别取
+\begin{equation}
+h=25\,\mathrm{W\,m^{-2}K^{-1}},\qquad
+\beta=8\times10^{-7}\,\mathrm{m\,s^{-1}}.
+\end{equation}
+
+
+\section{模型的建立与求解}
+
+\subsection{问题一}
+
+\subsubsection{数据整理与初步分析}
+
+附件1给出了烘干开始后前 $4\,\mathrm{h}$ 内的烘房温度和空气水分状态数据。
+为观察环境条件随时间的变化规律，首先对附件数据进行整理，并绘制时间序列，
+如图~\ref{fig:env_data} 所示。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/environment_data.png}
+    \caption{烘房温度与外部水分状态随时间的变化}
+    \label{fig:env_data}
+\end{figure}
+
+由图~\ref{fig:env_data}可以看出，烘干开始后烘房温度由约
+$28\,^{\circ}\mathrm C$ 逐渐升高，并在后期稳定在
+$50\,^{\circ}\mathrm C$ 附近；外部水分状态也随时间逐渐变化并趋于稳定。
+
+\subsubsection{模型建立}
+
+在只考虑径向变化的条件下，药材内部温度满足圆柱坐标下的一维非稳态径向传热方程
+\begin{equation}
+\rho c_p\frac{\partial T}{\partial t}
+=
+\frac{k}{r}\frac{\partial}{\partial r}
+\left(
+r\frac{\partial T}{\partial r}
+\right),
+\label{eq:q1heat}
+\end{equation}
+其中 $\rho$ 为问题一的药材密度，$c_p$ 为比热容，$k$ 为热传导系数；本式描述药材内部的径向导热，表面热交换由边界条件给出。
+
+药材内部干基含水率满足一维非线性径向传质方程
+\begin{equation}
+\frac{\partial C}{\partial t}
+=
+\frac{1}{r}\frac{\partial}{\partial r}
+\left[
+rD(C)\frac{\partial C}{\partial r}
+\right],
+\label{eq:q1mass}
+\end{equation}
+该式描述以干基含水率为状态变量的内部径向传质，表面水分交换由传质边界条件给出。其中水分扩散系数为
+\begin{equation}
+D(C)
+=
+7\times10^{-9}
+\exp\!\left(-\frac{0.89}{C}\right),
+\label{eq:q1D}
+\end{equation}
+单位为 $\mathrm{m^2/s}$。
+
+根据题目附录 2，本问取
+\[ 
+\rho=820\,\mathrm{kg/m^3},\qquad
+c_p=2600\,\mathrm{J/(kg\cdot K)},\qquad
+k=0.36\,\mathrm{W/(m\cdot K)}.
+\]
+
+初始条件、中心对称条件和药材表面的换热、传质条件分别采用
+式~\eqref{eq:init}--\eqref{eq:massBC}。
+式~\eqref{eq:q1heat} 和式~\eqref{eq:q1mass} 分别描述药材内部的径向传热与径向传质；
+本文将这两条偏微分方程合称为问题一的“控制方程组”，需要区分单条方程时则分别称为“传热方程”和“传质方程”。
+控制方程组与初始条件、中心条件和表面交换条件共同构成问题一的固定半径模型。
+
+由于温度方程中不含含水率 $C$，含水率方程中也不含温度 $T$，
+因此问题一中的温度和含水率可以分别求解。
+
+\subsubsection{数值求解}
+
+\paragraph{空间离散}\mbox{}\par
+
+由于模型采用圆柱坐标，控制方程组中均含有 $1/r$ 项，若直接在中心 $r=0$ 处进行差分计算，会产生坐标奇点。根据药材的轴对称性，中心处温度和含水率的径向梯度均为零，即满足式~\eqref{eq:centerBC}，因此中心不存在净径向热量和水分传递。为避开该坐标奇点，并保证各区域内热量和水分的守恒，本文采用有限体积法对药材半径方向进行离散。
+
+将药材半径方向划分为若干有限体积区域，$i$ 表示径向控制体编号，节点位置记为 $r_i$，
+区域边界记为 $r_{i\pm1/2}$。根据圆柱几何关系，第 $i$ 个区域的积分系数为
+\begin{equation}
+V_i=r_{i+1/2}^2-r_{i-1/2}^2.
+\label{eq:volumeWeight}
+\end{equation}
+
+以传质方程为例，对每个径向小区域进行积分，可得到
+\begin{equation}
+V_i\frac{\mathrm d C_i}{\mathrm dt}
+=
+2\left(
+r_{i+1/2}
+\left(D\frac{\partial C}{\partial r}\right)_{i+1/2}
+-r_{i-1/2}
+\left(D\frac{\partial C}{\partial r}\right)_{i-1/2}
+\right),
+\label{eq:fvmMoisture}
+\end{equation}
+其中，$C_i=C(r_i,t)$ 为节点含水率，下标 $i\pm1/2$ 表示相邻控制体的交界位置。式中的 $(D\,\partial C/\partial r)$ 是扩散项散度中的梯度项；按照 Fick 定律，沿径向向外的物理水分通量为 $-D\,\partial C/\partial r$，其方向与含水率梯度相反。因此表面条件可写为
+\[
+-D\frac{\partial C}{\partial r}
+=\beta(C_s-C_a^{\rm eff}).
+\]
+右端由药材表面与外界空气的有效水分状态差决定。数值计算时，中心界面上的径向梯度项根据轴对称条件取为零，药材表面界面项由上述表面传质边界条件确定。对于中心控制体，由于其内侧界面位于 $r_{1/2}=0$，式~\eqref{eq:fvmMoisture} 中的内侧项自然满足
+\[
+r_{1/2}\left(D\frac{\partial C}{\partial r}\right)_{1/2}=0.
+\]
+
+
+\paragraph{非线性传质方程的扩散处理}\mbox{}\par
+
+空间离散解决了圆柱坐标下径向结构的离散问题，下面进一步处理传质方程中由含水率相关扩散系数引起的非线性水分扩散。问题一中取
+\[
+D(C)=7\times10^{-9}\exp\!\left(-\frac{0.89}{C}\right)
+\]
+随着 $C$ 变化，$D(C)$ 也随之明显变化；若直接对相邻节点的扩散系数进行简单平均，可能增大界面水分通量的计算误差。
+
+因此，本文采用 Kirchhoff 变换，定义
+\begin{equation}
+\Phi_b(C)
+=
+\int_0^C
+\exp\!\left(-\frac{b}{\xi}\right)\mathrm d\xi,
+\label{eq:kirchhoffPotential}
+\end{equation}
+其中 $b$ 为扩散系数含水率指数中的参数，$\xi$ 为积分变量，$\Phi_b$ 为相应的 Kirchhoff 势函数。
+从而将相邻节点之间的水分扩散项写为
+\begin{equation}
+\left(D\frac{\partial C}{\partial r}\right)_{i+1/2}
+=
+A
+\frac{
+\Phi_b(C_{i+1})-\Phi_b(C_i)
+}{
+\Delta r
+}.
+\label{eq:kirchhoffFlux}
+\end{equation}
+其中 $\Delta r$ 为相邻径向节点的间距。
+
+对于问题一，
+\[
+A=7\times10^{-9}\,\mathrm{m^2/s},
+\qquad
+b=0.89.
+\]
+其中 $A$ 和 $b$ 均由题目给出的水分扩散系数表达式确定。
+
+
+\paragraph{时间求解}\mbox{}\par
+
+经过空间离散和非线性传质处理，上述控制方程组可转化为温度和含水率随时间连续变化的常微分方程组：
+\begin{equation}
+\frac{\mathrm d\mathbf y}{\mathrm dt}
+=
+\mathbf F(t,\mathbf y),
+\label{eq:odeSystem}
+\end{equation}
+其中 $\mathbf y$ 表示各径向节点上的温度和含水率组成的状态向量，$\mathbf F$ 为有限体积空间离散后得到的右端函数。
+
+本文采用变步长隐式 BDF 方法进行时间积分。其一般形式为
+\begin{equation}
+\sum_{j=0}^{q}a_j^{(n)}\mathbf y_{n-j}
+=
+\Delta t_n\mathbf F(t_n,\mathbf y_n),
+\qquad 1\le q\le5,
+\label{eq:bdf}
+\end{equation}
+其中 $q$ 为 BDF 阶数，$\Delta t_n$ 为当前时间步长，$a_j^{(n)}$ 为相应的离散系数。
+求解过程中，时间步长和阶数根据计算误差自动调整。
+
+题目要求每隔 $1\,\mathrm s$ 记录一次计算结果，而实际积分过程中时间步长由求解器自动调整，
+因此输出时刻与内部积分步长并不相同。为减小空间离散和时间积分带来的数值误差，本文对径向网格和时间积分精度进行了检验。
+在计算结果基本稳定后，问题一最终取径向离散数 $N=640$，
+并将 BDF 的最大内部时间步长限制为 $30\,\mathrm s$。
+相对误差容限设为 $10^{-9}$，温度和含水率的绝对误差容限分别取
+$10^{-9}$ 和 $10^{-11}$。
+
+
+\subsubsection{特征参数分析}
+
+为进一步解释两种传递过程的快慢差异，并判断药材内部的径向梯度是否可以忽略，本文进行特征参数分析。
+
+因此，本节依次利用热--湿特征扩散率比（类 Lewis 数）比较二者的内部传播速度，利用 Biot 数衡量内部传递与表面交换的相对强弱，
+再利用 Fourier 数分析预热阶段末期热量和水分向药材内部传播的程度。
+取药材半径
+\[
+R=0.02\,\mathrm m
+\]
+作为特征长度，并取预热阶段末时刻
+\[
+t=1800\,\mathrm s
+\]
+作为分析时刻。
+
+根据问题一给定的物性参数，药材的热扩散率为
+\begin{equation}
+\alpha
+=
+\frac{k}{\rho c_p}
+=
+1.6886\times10^{-7}\,\mathrm{m^2/s},
+\label{eq:q1alpha}
+\end{equation}
+初始含水率 $C_0=2.55$ 对应的水分扩散系数为
+\begin{equation}
+D_0
+=
+7\times10^{-9}
+\exp\!\left(-\frac{0.89}{2.55}\right)
+=
+4.9377\times10^{-9}\,\mathrm{m^2/s}.
+\label{eq:q1D0}
+\end{equation}
+
+二者之比定义为初始热--湿特征扩散率比（类 Lewis 数）：
+\begin{equation}
+Le_0
+=
+\frac{\alpha}{D_0}
+=
+34.1975.
+\label{eq:Le}
+\end{equation}
+该比值反映了初始状态下热量和水分在药材内部的相对扩散速度。$Le_0$ 远大于 $1$，说明热量在药材内部的传播速度明显快于水分。
+
+进一步利用 Biot 数比较药材内部传递过程与表面交换过程的相对强弱。对于传热和传质分别有
+\begin{equation}
+Bi_T
+=
+\frac{hR}{k}
+=
+1.3889,
+\qquad
+Bi_{C,0}
+=
+\frac{\beta R}{D_0}
+=
+3.2404,
+\label{eq:q1Bi}
+\end{equation}
+Biot 数越小，说明药材内部传递速度相对于表面交换较快，内部状态越容易保持均匀；反之，内部的温度或含水率梯度越不能忽略。本问中两个 Biot 数均大于 $1$，表明药材内部的传热和传质阻力均不可忽略，因此有必要保留温度和含水率随径向位置的变化。
+
+Fourier 数则用于反映在给定时间内热量或水分已经向药材内部传播到何种程度。在 $t=1800\,\mathrm s$ 时，
+\begin{equation}
+Fo_T
+=
+\frac{\alpha t}{R^2}
+=
+0.75985,
+\qquad
+Fo_{C,0}
+=
+\frac{D_0t}{R^2}
+=
+0.0222194.
+\label{eq:q1Fo}
+\end{equation}
+
+其中，$Fo_T$ 已接近 $1$，说明在 $30\,\mathrm{min}$ 内，热量的传播尺度已经与药材半径处于同一数量级；而 $Fo_{C,0}$ 仍远小于 $1$，说明水分扩散在这一时间内主要影响靠近表面的区域。对应的特征扩散长度分别为
+\begin{equation}
+\sqrt{\alpha t}
+=
+1.7434\,\mathrm{cm},
+\qquad
+\sqrt{D_0t}
+=
+0.2981\,\mathrm{cm}.
+\label{eq:q1diffLength}
+\end{equation}
+
+药材半径为 $2\,\mathrm{cm}$，因此热扩散特征长度已经接近整个药材半径，而水分扩散特征长度仅约为 $0.30\,\mathrm{cm}$。由此可以预期，预热结束时温度变化已经明显传入药材内部，而含水率变化仍主要集中在近表层区域。
+
+\subsubsection{计算结果与分析}
+
+题目规定时刻及径向位置的温度和干基含水率计算结果分别见
+表~\ref{tab:q1T}和表~\ref{tab:q1C}。
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\caption{问题一各时刻径向温度（$^{\circ}\mathrm C$）}
+\label{tab:q1T}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$/s & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm\\
+\midrule
+100  & 28.0001 & 28.0003 & 28.0040 & 28.0327 & 28.1801\\
+300  & 28.0408 & 28.0635 & 28.1514 & 28.3681 & 28.8489\\
+600  & 28.4533 & 28.5360 & 28.8039 & 29.3159 & 30.1652\\
+900  & 29.3243 & 29.4583 & 29.8755 & 30.6161 & 31.7304\\
+1200 & 30.5427 & 30.7098 & 31.2223 & 32.1126 & 33.4276\\
+1500 & 31.9957 & 32.1867 & 32.7660 & 33.7463 & 35.1203\\
+1800 & 33.5753 & 33.7720 & 34.3642 & 35.3621 & 36.7856\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表~\ref{tab:q1T}和表~\ref{tab:q1C}可知，随着预热时间增加，
+药材各位置温度均逐渐升高，其中靠近表面的区域升温较快。
+预热 $30\,\mathrm{min}$ 后，药材中心温度由初始的
+$28\,^{\circ}\mathrm C$ 升至 $33.5753\,^{\circ}\mathrm C$，
+表面温度达到 $36.7856\,^{\circ}\mathrm C$，
+说明热量已经明显向药材内部传递。
+
+相比之下，水分的变化主要集中在靠近表面的区域。
+在 $1800\,\mathrm s$ 时，药材中心含水率仍为 $2.5500$，
+而表面含水率已经下降至 $1.5102$；
+距离中心 $1.5\,\mathrm{cm}$ 处的含水率也降至 $2.3755$，
+而 $1.0\,\mathrm{cm}$ 以内的含水率变化仍然较小。
+由此可见，药材内部已经形成较明显的径向水分梯度。
+
+\begin{table}[H]
+\centering
+\normalsize
+\caption{问题一各时刻径向干基含水率（$kg/kg$）}
+\label{tab:q1C}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$/s & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm\\
+\midrule
+100  & 2.5500 & 2.5500 & 2.5500 & 2.5500 & 2.2471\\
+300  & 2.5500 & 2.5500 & 2.5500 & 2.5492 & 2.0508\\
+600  & 2.5500 & 2.5500 & 2.5500 & 2.5353 & 1.8770\\
+900  & 2.5500 & 2.5500 & 2.5497 & 2.5045 & 1.7547\\
+1200 & 2.5500 & 2.5500 & 2.5482 & 2.4646 & 1.6586\\
+1500 & 2.5500 & 2.5499 & 2.5445 & 2.4206 & 1.5787\\
+1800 & 2.5500 & 2.5497 & 2.5383 & 2.3755 & 1.5102\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+上述结果表明，在短时预热阶段，药材升温速度明显快于水分向外迁移的速度。
+温度变化已经逐渐传入药材内部，而水分损失仍主要集中在近表层区域，
+整体表现为温度分布逐步趋于均匀，而含水率仍呈现明显的“外低内高”特征。
+这一变化规律与前述特征参数分析的结果一致。
+
+图~\ref{fig:q1profiles}给出了问题一典型时刻的径向温度与含水率分布。
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q1_profiles.png}
+\caption{问题一典型时刻的径向温度与含水率分布}
+\label{fig:q1profiles}
+\end{figure}
+
+\subsection{问题二}
+
+\subsubsection{模型建立}
+问题二沿用问题一的一维径向传热传质框架，
+但将常数热物性和仅依赖含水率的扩散系数替换为附录 3 给出的变物性经验公式。
+将相应经验公式代入控制方程组，得到
+\begin{equation}
+\begin{aligned}
+&\left(650+128C\right)
+\left(1450+2736\frac{C}{C+1}\right)
+\frac{\partial T}{\partial t} \\
+&\qquad=\frac1r\frac{\partial}{\partial r}
+\left[
+ r\left(0.21+0.38\frac{C}{C+1}\right)
+ \frac{\partial T}{\partial r}
+\right],
+\end{aligned}
+\label{eq:q2heat}
+\end{equation}
+以及
+\begin{equation}
+\frac{\partial C}{\partial t}
+=\frac1r\frac{\partial}{\partial r}
+\left[
+ rD(T,C)\frac{\partial C}{\partial r}
+\right],
+\label{eq:q2mass}
+\end{equation}
+其中
+\begin{equation}
+D(T,C)=2.4\times10^{-3}
+\exp\!\left(-\frac{0.45}{C}\right)
+\exp\!\left[-\frac{3850}{T+273.15}\right].
+\label{eq:q2D}
+\end{equation}
+本文用摄氏温度表示 $T$；计算扩散系数时，以 $T+273.15$ 换算为热力学温度。两条耦合链可写成
+\begin{equation}
+C\xrightarrow{\rho_{\rm eff}(C),\,c_p(C),\,k(C)}T,
+\qquad
+(T,C)\xrightarrow{D(T,C)}C.
+\label{eq:q2coupling}
+\end{equation}
+其中箭头表示状态变量之间的影响路径。
+本问中，温度与含水率通过经验物性参数相互影响，从而形成热质耦合。需要说明的是，该模型仅考虑物性变化所产生的耦合作用，未进一步描述水分蒸发和迁移过程中的热量变化。
+
+\subsubsection{长期环境边界的处理}
+题目指出整个烘干过程约持续 \(2\sim3\) 天，而附件 1 只给出了烘房在前 \(4\,\mathrm h\) 内的环境温度和空气水分状态数据。为建立覆盖整个烘干过程的模型，本文先对这段观测区间内的环境数据进行插值，再规定 $4\,\mathrm h$ 之后的长期边界取值。
+
+在 \(0\leq t\leq4\,\mathrm h\) 的观测区间内，本文采用分段线性插值描述环境变量随时间的变化。该方法直接利用相邻观测点之间的变化确定中间时刻的环境状态，形式简单，也不会在观测点之间额外引入曲率。不同插值方式对最终结果的影响将在后文的环境边界处理稳健性检验中讨论。
+
+对于任一环境变量 \(Y\)，在相邻观测时刻 \(t_j\le t\le t_{j+1}\) 内，取
+
+\begin{equation}
+Y(t)
+=
+Y_j+
+\frac{Y_{j+1}-Y_j}{t_{j+1}-t_j}
+(t-t_j),
+\label{eq:q2interp}
+\end{equation}
+
+其中，\(Y\) 分别表示烘房温度 \(T_\infty(t)\) 和有效外部水分状态 \(C_a^{\mathrm{eff}}(t)\)。
+
+对于 \(4\,\mathrm{h}\) 之后的环境边界，由于题目未继续提供观测数据，因此需要对长期环境状态进行合理延拓。本文不采用线性趋势长期外推，因为现有数据不足以支持烘房温度或空气水分状态在后续数十小时内持续升高或降低；同时，也不直接采用最后一个观测值进行恒定延拓，因为单个末端观测值可能受到短时波动影响，长期保持该值可能放大偶然误差。
+
+基于上述考虑，本文取最后一小时内 61 组观测数据的平均值作为 \(4\,\mathrm{h}\) 之后的长期代表环境状态，并作恒定延拓。
+
+因此，烘房温度和有效外部水分状态分别表示为
+
+\begin{equation}
+\begin{aligned}
+T_\infty(t)&=
+\begin{cases}
+T_{\infty,\mathrm{lin}}(t), & 0\le t\le 4\,\mathrm{h},\\
+49.9989344262^\circ\mathrm{C}, & t>4\,\mathrm{h},
+\end{cases}\\
+C_a^{\mathrm{eff}}(t)&=
+\begin{cases}
+C_{a,\mathrm{lin}}^{\mathrm{eff}}(t), & 0\le t\le 4\,\mathrm{h},\\
+0.0499875410, & t>4\,\mathrm{h}.
+\end{cases}
+\end{aligned}
+\label{eq:q2env}
+\end{equation}
+
+其中，\(T_{\infty,\mathrm{lin}}(t)\) 和 \(C_{a,\mathrm{lin}}^{\mathrm{eff}}(t)\) 分别表示由式~\eqref{eq:q2interp}得到的分段线性插值结果。
+
+\subsubsection{数值求解}
+空间离散继续采用问题一建立的柱坐标有限体积法，时间方向沿用变步长隐式 BDF，无需重复推导。问题二的扩散系数可分解为
+\begin{equation}
+D(T,C)=A(T)\exp\!\left(-\frac{0.45}{C}\right),
+\qquad
+A(T)=2.4\times10^{-3}\exp\!\left[-\frac{3850}{T+273.15}\right].
+\label{eq:q2A}
+\end{equation}
+因此水分界面仍采用 Kirchhoff 积分通量，取
+\begin{equation}
+\left(D\frac{\partial C}{\partial r}\right)_{i+1/2}
+=\bar A_{i+1/2}
+\frac{\Phi_{0.45}(C_{i+1})-\Phi_{0.45}(C_i)}{\Delta r},
+\label{eq:q2Kirchhoff}
+\end{equation}
+其中 $\bar A_{i+1/2}$ 为扩散系数中温度相关部分的界面平均。
+
+最终计算网格取 $N=320$，BDF 相对容差为 $10^{-7}$，温度绝对容差为 $10^{-7}$，含水率绝对容差为 $10^{-9}$，最大内部步长为 120 s。基于上述环境边界处理，通过数值积分求得全过程的温度和含水率，并提取题目指定时刻及径向位置处的结果。
+
+\subsubsection{计算结果与分析}
+题目要求给出前 3 h、五个径向位置的温度和含水率分布，完整结果见表\ref{tab:q2T}和表\ref{tab:q2C}。
+\begin{table}[htbp]
+\centering
+\normalsize
+\caption{问题二前 $3\,\mathrm h$ 各时刻径向温度（$^{\circ}\mathrm C$）}
+\label{tab:q2T}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$/h & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm\\
+\midrule
+0.5 & 32.1892 & 32.3821 & 32.9660 & 33.9608 & 35.4131\\
+1.0 & 40.3816 & 40.5536 & 41.0605 & 41.8782 & 42.9976\\
+1.5 & 45.8468 & 45.9348 & 46.1930 & 46.6051 & 47.1401\\
+2.0 & 48.4502 & 48.4881 & 48.5984 & 48.7735 & 49.0034\\
+2.5 & 49.4670 & 49.4792 & 49.5137 & 49.5654 & 49.6607\\
+3.0 & 49.8495 & 49.8553 & 49.8746 & 49.9102 & 49.9664\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\caption{问题二前 $3\,\mathrm h$ 各时刻径向干基含水率（$kg/kg$）}
+\label{tab:q2C}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$/h & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm\\
+\midrule
+0.5 & 2.5499 & 2.5489 & 2.5256 & 2.3257 & 1.6486\\
+1.0 & 2.5257 & 2.4948 & 2.3578 & 2.0230 & 1.4711\\
+1.5 & 2.3861 & 2.3256 & 2.1344 & 1.8020 & 1.3476\\
+2.0 & 2.1709 & 2.1084 & 1.9236 & 1.6259 & 1.2311\\
+2.5 & 1.9566 & 1.9006 & 1.7360 & 1.4720 & 1.1166\\
+3.0 & 1.7662 & 1.7165 & 1.5702 & 1.3333 & 1.0081\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+3 h 时中心与表面温度之差已缩小到约 $0.12\,^{\circ}\mathrm C$，药材温度已接近同时期烘房温度；但中心与表面含水率仍相差约 $0.76\,\mathrm{kg/kg}$，水分场保持明显径向梯度。可以认为，虽然经验公式使温度与含水率形成了双向耦合，但并未改变“传热快、传质慢”的总体特征：药材温度较快趋于稳定，而内部水分向表面的迁移过程相对缓慢，含水率仍呈现明显的径向差异。
+
+图~\ref{fig:q2profiles}给出了问题二典型时刻的径向温度与含水率分布。
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q2_profiles.png}
+\caption{问题二典型时刻的径向温度与含水率分布}
+\label{fig:q2profiles}
+\end{figure}
+
+\subsection{问题三}
+
+\subsubsection{条件建立}
+本问沿用问题二式~\eqref{eq:q2heat}和式~\eqref{eq:q2mass}描述的变物性全过程传热传质模型，以及式~\eqref{eq:q2env}所定义的长期环境边界；在相同初始条件下求得药材含水率场后，进一步求解满足整个药材内部含水率约束的首次满足烘干要求的时刻。
+题目要求药材“各处”含水率均低于 $0.15\,\mathrm{kg/kg}$，因此只有当整个径向区域内的含水率均满足要求时，才能确定烘干终止。
+定义事件函数
+\begin{equation}
+g_h(t)=\max_{1\le i\le N}C_i(t)-0.15,
+\label{eq:event}
+\end{equation}
+并将
+\begin{equation}
+t_* =\inf\{t:g_h(t)\le0\}
+\label{eq:firstpassage}
+\end{equation}
+作为首次满足烘干要求的时刻。在数值计算过程中，我们实时比较药材各个径向位置的含水率，并把其中最大的含水率作为烘干终止条件。计算结果发现，药材中心位置的水分下降最慢，最后一个降到 $0.15\,\mathrm{kg/kg}$ 以下。因此，药材中心是否达到含水率要求，决定了整个烘干过程的结束时间。
+
+\subsubsection{数值求解}
+问题三沿用问题一、二的数值求解框架。先采用有限体积法对径向空间进行离散，并在相邻网格界面处利用 Kirchhoff 型方法计算非线性水分扩散通量，从而将原来的传热传质偏微分方程组转化为随时间变化的常微分方程组。随后，采用变步长隐式 BDF 方法进行时间积分，求解器根据温度和含水率的变化自动调整时间步长。在积分过程中，我们实时监测药材内部所有径向节点的含水率，并将各节点中的最大含水率作为烘干终止的判定指标。当整个药材内部的最大含水率首次降至 $0.15\,\mathrm{kg/kg}$ 时，说明药材内部各位置均已满足烘干要求，此时对应的时刻即为烘干终止时间。
+
+\subsubsection{计算结果分析}
+为进一步说明整个药材内部烘干终止条件的必要性，本文将截面平均干基含水率作为辅助对照指标。在忽略轴向含水率梯度、仅考虑径向变化的一维假设下，前三问的药材半径为常数 $R=R_0$，截面平均干基含水率按圆柱截面面积加权，可表示为
+\begin{equation}
+\bar C(t)=\frac{2}{R^2}\int_0^R rC(r,t)\,\mathrm dr.
+\label{eq:cbar}
+\end{equation}
+其中固定半径记为 $R_0=0.02\,\mathrm m$。截面平均含水率能够反映药材整体的平均干燥程度，但不能保证药材内部所有位置均已达到烘干要求。即使平均含水率低于阈值 $0.15\,\mathrm{kg/kg}$，局部区域仍可能存在含水率偏高的情况。因此，本文仅将截面平均含水率作为辅助对照，最终烘干时间仍由整个药材内部最大含水率确定。
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\caption{问题三各时刻、各径向位置的干基含水率（$kg/kg$）}
+\label{tab:q3full}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$t$/h & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm\\
+\midrule
+6.0000 & 1.0170 & 0.9881 & 0.9015 & 0.7550 & 0.5328\\
+12.0000 & 0.4561 & 0.4432 & 0.4031 & 0.3297 & 0.1642\\
+18.0000 & 0.2988 & 0.2916 & 0.2687 & 0.2253 & 0.0845\\
+24.0000 & 0.2378 & 0.2327 & 0.2167 & 0.1856 & 0.0665\\
+30.0000 & 0.2058 & 0.2018 & 0.1892 & 0.1641 & 0.0598\\
+36.0000 & 0.1859 & 0.1825 & 0.1718 & 0.1504 & 0.0566\\
+42.0000 & 0.1721 & 0.1691 & 0.1597 & 0.1407 & 0.0548\\
+48.0000 & 0.1618 & 0.1592 & 0.1507 & 0.1334 & 0.0537\\
+54.0000 & 0.1539 & 0.1514 & 0.1436 & 0.1277 & 0.0530\\
+57.4742 & 0.1500 & 0.1477 & 0.1402 & 0.1249 & 0.0526\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表\ref{tab:q3full}表明，在本文采用的长期环境条件情景下，问题三的整个药材内部含水率首次满足烘干要求的时刻为
+\[
+t_*=57.4742\,\mathrm h.
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q3_moisture_surface.png}
+\caption{问题三固定半径下含水率的径向--时间演化}
+\label{fig:q3-moving}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q3_stopping_comparison.png}
+\caption{问题三平均含水率判据与整个药材内部含水率判据的比较}
+\label{fig:q3-stopping}
+\end{figure}
+
+\subsection{问题四}
+
+\subsubsection{数据整理与分析}
+根据附件2给出的半径变化数据，药材半径随烘干时间的变化如
+图~\ref{fig:radius_data} 所示。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/radius_data.png}
+    \caption{药材半径随烘干时间的变化}
+    \label{fig:radius_data}
+\end{figure}
+
+由图~\ref{fig:radius_data}可以看出，药材半径在烘干初期下降较快，
+随后收缩速度逐渐减缓，并在约 $1.20\,\mathrm{cm}$ 附近趋于稳定。
+
+\subsubsection{模型建立}
+问题四采用一维径向传热传质模型，并根据附录 4 中的经验公式确定物性参数。
+药材失水后会发生径向收缩，题目已给出半径随时间的变化数据。为便于在固定区域内进行数值计算，利用当前半径 $R(t)$ 对物理径向坐标 $r$ 进行归一化，定义
+\begin{equation}
+r=sR(t),\qquad 0\le s\le1,
+\label{eq:materialCoord}
+\end{equation}
+归一化后，药材中心对应 $s=0$ ，表面对应 $s=1$ ，随时间变化的物理区域 $0<r<R(t)$ 被转换为固定区间 $0<s<1$ 。
+
+根据附录 4 ，问题四采用以下经验公式：
+\begin{equation}
+\rho_{\rm eff}(C)=760+90C,
+\qquad
+c_p(C)=1850+2150\frac{C}{C+1},
+\label{eq:q4props1}
+\end{equation}
+\begin{equation}
+k(C)=0.12+0.20\frac{C}{C+1},
+\qquad
+D(T,C)=4.2\times10^{-4}
+\exp\!\left(-\frac{0.30}{C}\right)
+\exp\!\left[-\frac{3850}{T+273.15}\right].
+\label{eq:q4props2}
+\end{equation}
+其中 $\rho_{\rm eff}$ 是题给经验有效体积密度参数，用于体积热容 $\rho_{\rm eff}c_p$。
+
+由于 $C$ 为干基含水率，即水分质量与干物质质量之比，在药材收缩时，需要以干物质为基准描述含水率的变化。设 $\rho_d$ 为干物质密度，则 $\rho_dC$ 表示单位当前体积内的水分质量。药材收缩时，干物质骨架及其所携带的水分随边界一起运动，同时水分还会相对于骨架发生扩散。为分别描述这两种运动，设 $v$ 为干物质骨架的运动速度，并将水分相对于骨架的扩散通量记为 $j=-\rho_dD\nabla C$。根据质量守恒定律，干物质与水分连续方程分别为
+\begin{equation}
+\frac{\partial\rho_d}{\partial t}+\nabla\cdot(\rho_d\mathbf v)=0,
+\label{eq:drymass}
+\end{equation}
+\begin{equation}
+\frac{\partial(\rho_dC)}{\partial t}
++\nabla\cdot(\rho_dC\mathbf v+\mathbf j)=0.
+\label{eq:watermass}
+\end{equation}
+将式\eqref{eq:watermass}展开，并利用式\eqref{eq:drymass}所表示的干物质质量守恒关系进行化简，得到
+\begin{equation}
+\rho_d\frac{DC}{Dt}=\nabla\cdot(\rho_dD\nabla C).
+\label{eq:materialWater}
+\end{equation}
+其中 $D/Dt=\partial/\partial t+\mathbf v\cdot\nabla$ 为材料导数，表示沿干物质骨架运动方向观察到的含水率变化率。当不存在水分扩散时，材料微元的干基含水率保持不变，即 $DC/Dt=0$ ，说明药材的几何收缩本身不会直接改变干基含水率。
+
+在轴向均匀且 $\rho_d$ 在截面内均匀的近似下，将式\eqref{eq:materialWater}转换到归一化径向坐标 s 下，得到
+\begin{equation}
+\left.\frac{\partial C}{\partial t}\right|_s
+=\frac1{R(t)^2s}\frac{\partial}{\partial s}
+\left(sD\frac{\partial C}{\partial s}\right).
+\label{eq:q4mass}
+\end{equation}
+温度方程采用相同的归一化坐标进行处理。将 $r=sR(t)$ 代入传热方程，并采用附录 4 给出的物性参数，得到
+\begin{equation}
+\rho_{\rm eff}(C)c_p(C)
+\left.\frac{\partial T}{\partial t}\right|_s
+=\frac1{R(t)^2s}\frac{\partial}{\partial s}
+\left(s\,k(C)\frac{\partial T}{\partial s}\right).
+\label{eq:q4heat}
+\end{equation}
+表面边界条件归一化处理为
+\begin{equation}
+-D\frac{\partial C}{\partial s}
+=R(t)\beta(C_s-C_a^{\rm eff}),\qquad
+-k\frac{\partial T}{\partial s}
+=R(t)h(T_s-T_\infty),
+\label{eq:q4BC}
+\end{equation}
+中心处仍满足对称边界条件 $\partial_sC=\partial_sT=0$。
+
+\subsubsection{数值求解}
+通过上述归一化处理，随时间收缩的区域已转化为固定区间 $0\le s\le1$，归一化径向区域 $0\le s\le1$ 划分为 $N=320$ 个网格，采用有限体积法进行空间离散，并使用变步长隐式 BDF 方法对离散后的方程组进行时间积分。计算过程中，求解器根据解的变化自动调整时间步长，相邻网格之间的水分扩散通量采用与前述问题相同的处理方法。根据问题三给出的烘干要求，药材各处的干基含水率均应低于 $0.15\,\mathrm{kg/kg}$，问题四仍以 $0.15\,\mathrm{kg/kg}$ 作为烘干终止判据。计算时持续监测药材内部的最大干基含水率，当其首次降至 $0.15\,\mathrm{kg/kg}$ 时，将对应时刻作为烘干结束的临界时刻。
+
+由于模型在归一化坐标 $s$ 下求解，而题目要求给出固定物理半径 $r$ 处的结果，因此在每个指定时刻，先根据当时的药材半径 $R(t)$ 计算 $s=r/R(t)$，再通过插值得到对应位置的温度和含水率。当 $r\le R(t)$ 时，该位置仍位于药材内部，可以输出相应结果；当 $r>R(t)$ 时，该位置已位于收缩后的药材外部，因此结果留空。对于药材表面，直接取 $s=1$ 处的计算结果。
+
+\subsubsection{结果与收缩几何影响分析}
+\begin{table}[htbp]
+\centering
+\caption{问题四各时刻、各物理径向位置的干基含水率（$kg/kg$）}
+\label{tab:q4full}
+\normalsize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$t$/h & $r=0$ & $0.5$ cm & $1.0$ cm & $1.5$ cm & $2.0$ cm & 表面 & $R(t)$/cm\\
+\midrule
+6.0000 & 1.7196 & 1.5377 & 1.0226 &  &  & 0.4207 & 1.3740\\
+12.0000 & 0.7377 & 0.6546 & 0.4083 &  &  & 0.1669 & 1.2480\\
+18.0000 & 0.4088 & 0.3687 & 0.2397 &  &  & 0.0892 & 1.2140\\
+24.0000 & 0.2851 & 0.2611 & 0.1790 &  &  & 0.0673 & 1.2040\\
+30.0000 & 0.2263 & 0.2094 & 0.1493 &  &  & 0.0595 & 1.2010\\
+36.0000 & 0.1928 & 0.1797 & 0.1317 &  &  & 0.0560 & 1.2000\\
+42.0000 & 0.1712 & 0.1604 & 0.1200 &  &  & 0.0541 & 1.2000\\
+48.0000 & 0.1561 & 0.1468 & 0.1116 &  &  & 0.0530 & 1.2000\\
+51.0922 & 0.1500 & 0.1413 & 0.1081 &  &  & 0.0526 & 1.2000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表\ref{tab:q4full}中固定列表示当前真实物理坐标；当某一位置满足 $r>R(t)$ 时，说明该位置已经位于收缩后的药材外部，因此相应结果留空；药材表面始终对应归一化坐标 $s=1$ ，即物理位置 $r=R(t)$。
+
+按照上述模型计算，当药材内部最大干基含水率首次降至 $0.15\,\mathrm{kg/kg}$ 时，对应的烘干时长为
+\[
+t_*=51.0922\,\mathrm h.
+\]
+上述结果给出了考虑径向收缩后的烘干时长。为进一步考察径向收缩对烘干过程的影响，本文在保持问题四物性参数、环境边界条件以及烘干终止判据不变的情况下，另建立固定半径对照模型。两种模型的主要区别仅在于：收缩模型采用附件 2 给出的时变半径 $R(t)$ ，而固定半径模型始终取初始半径 $R=2 cm$ 。计算结果如下表所示。
+
+\begin{table}[H]
+\centering
+\caption*{问题四收缩模型与固定半径模型的烘干时长对比}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrl}
+\toprule
+情形 & 时间/h & 达到烘干要求时半径/cm & 说明\\
+\midrule
+收缩模型 $\max_rC<0.15$ & 51.0922 & 1.2000 & 本问结果，$N=320$\\
+固定半径、Q4 同物性 & 129.8502 & 2.0000 & 同物性对照，$N=160$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表可知，固定半径模型的烘干终止时间为 $129.8502\,\mathrm{h}$，而考虑径向收缩后缩短为 $51.0922\,\mathrm{h}$，烘干时间减少约 $61\%$。说明在当前模型条件下，药材尺寸收缩会对水分迁移过程产生明显影响。
+从控制方程可以看出，采用归一化坐标后，水分扩散项中含有 $\frac{1}{R^2(t)}$ 这一尺度因子。随着烘干过程进行，药材半径 $R(t)$ 逐渐减小，相应的 $1/R^2(t)$ 增大；同时，药材中心到表面的实际径向距离也随之缩短。因此，内部水分到达药材表面所需经历的迁移距离减小，从而使径向水分迁移加快，并最终缩短达到整个药材内部含水率要求所需的时间。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q4_moving_moisture_surface.png}
+\caption{问题四收缩条件下含水率的径向--时间演化}
+\label{fig:q4-moving}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{../outputs/figures/a_q4_radius_moisture.png}
+\caption{问题四典型位置含水率随时间的变化}
+\label{fig:q4-radius}
+\end{figure}
+
+\section{模型检验与结果稳健性分析}
+
+\subsection{环境边界处理的稳健性检验}
+
+问题二中，附件1给出的环境数据仅覆盖前 $4\,\mathrm{h}$。在基准计算中，观测区间内采用分段线性插值，$4\,\mathrm{h}$ 之后则以最后 $1\,\mathrm{h}$ 观测数据的平均值作恒定延拓。由于问题三、四的烘干终止时间均明显超过环境数据的观测范围，因此有必要检验上述处理方式对最终结果的影响。
+
+首先考察 $0$--$4\,\mathrm{h}$ 内插值方法的影响。在保持 $4\,\mathrm{h}$ 之后长期环境边界不变的条件下，将分段线性插值替换为 PCHIP 插值，并重新计算问题三和问题四的首次满足烘干要求的时刻。两种插值方式得到的首次满足烘干要求的时刻差分别为 $0.010079\,\mathrm{s}$ 和 $0.026206\,\mathrm{s}$，均小于 $0.03\,\mathrm{s}$。说明在现有观测数据密度下，观测区间内的插值方式对最终烘干时间影响很小，因此正文采用形式较为简单的分段线性插值。
+
+相比之下，$4\,\mathrm{h}$ 之后的长期环境状态缺少直接观测，其取值对长时间计算更为重要。为考察这一影响，以最后 $1\,\mathrm{h}$ 环境数据的分位数构造有利、基准和不利三种恒定情景，其中有利情景取较高环境温度和较低外部水分状态，不利情景则相反。问题三、四在不同情景下的首次满足烘干要求的时刻见表~\ref{tab:env_robustness}。
+
+\begin{table}[htbp]
+\centering
+\caption{不同长期环境情景下问题三、四的首次满足烘干要求的时刻}
+\label{tab:env_robustness}
+\begin{tabular}{lrrrr}
+\toprule
+情景
+& Q3时间/h & 相对基准
+& Q4时间/h & 相对基准 \\
+\midrule
+有利（$T_{75},\,C^{\mathrm{eff}}_{a,25}$）
+& 57.2163 & $-0.4487\%$
+& 50.8653 & $-0.4441\%$ \\
+
+基准（末小时均值）
+& 57.4742 & $0$
+& 51.0922 & $0$ \\
+
+不利（$T_{25},\,C^{\mathrm{eff}}_{a,75}$）
+& 57.7529 & $+0.4850\%$
+& 51.3372 & $+0.4796\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由表~\ref{tab:env_robustness}可见，问题三在三种情景下的首次满足烘干要求的时刻跨度约为 $32.2\,\mathrm{min}$，问题四的变化范围约为 $28.3\,\mathrm{min}$，相对于各自基准结果的变化均不足 $0.5\%$。这说明在所构造的环境变化范围内，长期边界取值会影响具体的终止时间，但不会改变问题三、四的主要结论。
+
+\subsection{独立数值复核}
+
+为复核问题一数值解的可靠性，对常系数热传导方程采用无限长圆柱对流边界下的 Bessel 级数解进行独立对照。结果表明，有限体积数值解与解析解的最大温差约为
+$1.62\times10^{-4}\,^{\circ}\mathrm{C}$。
+
+进一步采用独立有限差分空间离散和 Radau 时间积分方法进行复算，温度和含水率结果的最大差异分别约为
+$4.36\times10^{-5}\,^{\circ}\mathrm{C}$ 和 $1.70\times10^{-4} kg/kg$。
+
+\subsection{网格收敛与计算稳定性}
+
+问题一采用固定物性和固定半径模型，在 $0.5\,\mathrm h$ 计算时段内比较相邻网格所得温度、含水率结果的最大差异，结果见表~\ref{tab:q1_grid_convergence}。当网格由 $N=160$ 加密至 $N=320$ 时，最大温度差约为 $6.77\times10^{-5}\,^{\circ}\mathrm C$，最大含水率差约为 $3.51\times10^{-4} kg/kg$；两项指标均较小，说明问题一的空间离散结果已基本稳定。正文问题一采用更细的 $N=640$ 网格。
+
+\begin{table}[htbp]
+\centering
+\caption{问题一相邻网格计算结果的最大差异}
+\label{tab:q1_grid_convergence}
+\begin{tabular}{lrr}
+\toprule
+网格比较 & 最大温度差/$^{\circ}\mathrm C$ & 最大含水率差/$(kg/kg)$ \\
+\midrule
+$N=80\rightarrow160$ & $1.18\times10^{-4}$ & $1.43\times10^{-3}$ \\
+$N=160\rightarrow320$ & $6.77\times10^{-5}$ & $3.51\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+问题二与问题三采用相同的控制方程、初始条件和环境边界，二者区别主要在于结果提取和烘干终止条件，因此问题三的长时间网格收敛结果也能够反映问题二全过程计算的空间离散稳定性。
+
+对于长时间计算的问题三和问题四，进一步改变径向网格数 $N$，比较首次满足烘干要求的时刻随网格加密的变化，结果见表~\ref{tab:grid_convergence}。
+
+\begin{table}[htbp]
+\centering
+\caption{问题三、四的径向网格收敛结果}
+\label{tab:grid_convergence}
+\begin{tabular}{crr}
+\toprule
+$N$ & Q3首次满足烘干要求的时刻/h & Q4首次满足烘干要求的时刻/h \\
+\midrule
+80  & 57.476770096 & 51.094440142 \\
+160 & 57.474711115 & 51.092610690 \\
+320 & 57.474179200 & 51.092151651 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+随着径向网格不断加密，问题三和问题四的首次满足烘干要求的时刻均逐渐趋于稳定。其中，问题四从 $N=160$ 加密至 $N=320$ 后，首次满足烘干要求的时刻仅变化约 $1.65\,\mathrm{s}$ ，进一步加密网格后计算结果的变化已经较小。因此，正文采用 $N=320$ 能够较好兼顾计算精度与计算效率。
+
+除网格收敛外，问题四还进行了时间积分容差加严、物理坐标输出映射以及表面水分通量的一致性检查。其中，独立计算得到的表面水分通量积分相对残差小于
+$8.44\times10^{-6}$，表明移动边界下的控制方程、边界条件与数值离散之间具有较好的一致性。
+
+综合以上检验可以看出，当前结果对观测区间内插值方式和径向网格划分均不敏感，独立求解方法之间也具有较好的一致性。相比数值离散误差，长期环境边界由于缺少 $4\,\mathrm{h}$ 之后的实测数据，是长时间烘干预测中更主要的不确定性来源。
+
+\section{模型评价}
+
+\subsection{模型优点}
+\begin{enumerate}
+\item 采用统一的一维径向传热传质模型处理四个问题，使固定物性、变物性、烘干终止时间以及移动边界等问题能够在同一模型框架下逐步展开，各问题之间具有较清晰的递进关系。
+\item 问题三、四以药材内部最大含水率作为烘干终止条件，保证药材内部各位置均满足 $0.15\,\mathrm{kg/kg}$ 的烘干要求。
+\item 问题四引入归一化径向坐标，并从干物质守恒和水分守恒出发推导收缩条件下的含水率控制方程，能够描述药材径向收缩对水分迁移过程的影响。
+\item 针对扩散系数 $D(T,C)$ 的非线性，采用 Kirchhoff 型积分通量进行处理，并通过网格收敛性检验验证计算结果的稳定性，提高了数值求解的可靠性。
+\item 对观测数据的插值方式及长期环境边界的延拓方式进行对照检验，分析不同处理方法对最终结果的影响，提高了模型结果的可信度。
+\end{enumerate}
+
+\subsection{模型局限}
+\begin{enumerate}
+\item 将药材简化为一维径向圆柱模型，忽略轴向温度、含水率变化以及两端的传热传质作用。
+\item 将内部水分迁移统一等效为扩散过程，并采用热传导描述药材内部传热。题目未提供蒸发潜热、吸附平衡等相关参数，模型未进一步考虑蒸发吸热及更复杂的水分迁移机制。
+\item 附件 1 仅提供前 $4\,\mathrm{h}$ 的环境数据，后续烘干过程需要对烘房温度和外部水分状态进行延拓，不同的延拓方式会造成温度、含水率及最终烘干时间的差异。
+\end{enumerate}
+
+\CumcmAIUsed{论文结构整理、语言润色、代码调试和已有结果汇总，模型、参数、数值结果与验证均由参赛队依据题面和项目文件复核}
+
+\begin{thebibliography}{9}
+
+\bibitem{wang2014}
+王会林, 卢涛, 姜培学.
+生物多孔介质热风干燥数学模型及数值模拟[J].
+农业工程学报, 2014, 30(20): 325--333.
+
+\bibitem{wang2023}
+王晓辉, 王学成, 唐培渝, 等.
+数值模拟仿真研究现状及其在中药干燥领域应用展望[J].
+中国中药杂志, 2023, 48(13): 3440--3447.
+
+\bibitem{liu2020}
+刘格含, 王鹏, 吴小华, 等.
+农产品热风干燥传热传质数值模拟研究进展[J].
+食品工业科技, 2020, 41(22): 342--350, 357.
+
+\bibitem{wang2020}
+王学成, 康超超, 伍振峰, 等.
+二至丸热风干燥过程温度均匀性模拟与实验[J].
+中草药, 2020, 51(5): 1226--1232.
+
+\bibitem{guo2022}
+郭慧玲, 徐梦甜, 伍振峰, 等.
+白术热风干燥动力学及其挥发性成分变化规律的研究[J].
+中国中药杂志, 2022, 47(4): 922--930.
+
+\bibitem{pang2024}
+庞凌云, 袁志华, 詹丽娟, 等.
+铁棍山药片热风干燥过程中传热传质规律[J].
+食品与机械, 2024, 40(8): 157--165.
+
+\bibitem{liang2024}
+Liang Q, He L, Tian Q Q, et al.
+Comparison of Freeze-Drying and Hot-Air Drying on the Appearance,
+Microscopic Characterization, and Ginsenosides Contents of the American Ginseng[J].
+Chinese Medicine and Natural Products,
+2024, 4(2): e66--e75.
+
+\bibitem{chun1985}
+Chun J K, Park H, Suh C S.
+The Drying Characteristics of Cooked-Ginseng Root and Its Shrinkage during Dehydration[J].
+Journal of the Korean Society for Applied Biological Chemistry,
+1985, 28(3): 167--173.
+
+\end{thebibliography}
+
+\clearpage
+
+% =========================================================
+% 附录总标题
+% =========================================================
+\begin{center}
+    {\heiti\zihao{2}\bfseries 附录}
+\end{center}
+
+\vspace{1.2em}
+
+\begin{appendices}
+
+\section{支撑材料}
+
+主要支撑材料如下：
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/support_files.png}
+    \caption{支撑材料目录}
+    \label{fig:support-files}
+\end{figure}
+
+\section{表格关键数据}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/q1.png}
+    \caption{result1.xlsx关键数据}
+    \label{fig:q1-data}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/q2.png}
+    \caption{result2.xlsx关键数据}
+    \label{fig:q2-data}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/q3.png}
+    \caption{result3.xlsx关键数据}
+    \label{fig:q3-data}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\linewidth]{../outputs/figures/q4.png}
+    \caption{result4.xlsx关键数据}
+    \label{fig:q4-data}
+\end{figure}
+
+\section{核心代码}
+\label{sec:code-appendix}
+
+代码中的变量 \texttt{X} 对应正文中的干基含水率 $C$。
+
+\renewcommand{\lstlistingname}{代码}
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  caption={核心求解程序},
+  label={lst:a-drying-solver}
+]{../src/models/a_drying.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  caption={模型运行脚本},
+  label={lst:a-model-entry}
+]{../scripts/run_models.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={数据完整性与输入检查程序},
+  label={lst:a-data-audit}
+]{../src/validation/a_data_audit.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={环境边界情景稳健性检验程序},
+  label={lst:a-env-scenarios}
+]{../src/validation/a_environment_scenarios.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={计算结果输出一致性检查程序},
+  label={lst:a-export-checks}
+]{../src/validation/a_export_checks.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={问题四物理坐标映射检验程序},
+  label={lst:a-q4-mapping}
+]{../src/validation/a_q4_mapping_audit.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={数值解一致性与独立复核程序},
+  label={lst:a-solution-checks}
+]{../src/validation/a_solution_checks.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={烘干终止条件与Biot数检验程序},
+  label={lst:a-stopping-biot}
+]{../src/validation/a_stopping_and_biot_checks.py}
+
+\lstinputlisting[
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  caption={补充数值稳定性检验程序},
+  label={lst:a-supplement-checks}
+]{../src/validation/a_supplement_checks.py}
+
+\end{appendices}
+
+\end{document}

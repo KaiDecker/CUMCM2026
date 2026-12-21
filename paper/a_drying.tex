@@ -1,0 +1,365 @@
+\documentclass[withoutpreface,bwprint]{cumcmthesis}
+\usepackage{cumcm2026}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage{url}
+
+\title{药材的烘干问题}
+\tihao{A}
+\baominghao{（请填写报名号）}
+\schoolname{（请填写学校名称）}
+\membera{（请填写队员）}
+\memberb{（请填写队员）}
+\memberc{（请填写队员）}
+\supervisor{（请填写指导教师）}
+\yearinput{2026}
+\monthinput{8}
+\dayinput{30}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+针对药材烘干过程中温度与含水率随时间和空间变化的问题，本文将四个问题统一表述为一维轴向均匀的圆柱径向传热传质模型。含水率采用干基定义，表面采用换热和传质 Robin 条件，环境数据在观测区间内线性插值，4 h 后以末小时观测均值恒定延拓。四问共享柱坐标有限体积和隐式 BDF 求解框架，但不同问题按题给物性从 $t=0$ 独立求解，不直接继承前一问状态。
+
+问题一中，初始热扩散率为 $1.6886\times10^{-7}\,\mathrm{m^2/s}$，初始水分扩散系数为 $4.9377\times10^{-9}\,\mathrm{m^2/s}$，初始热--湿特征扩散率比（类 Lewis 数）为 $34.1975$。在 $1800\,\mathrm{s}$ 时，热 Fourier 数为 $0.75985$，水分 Fourier 数为 $0.02222$，说明预热阶段热量已明显传入中心，而水分迁移主要集中在近表层。数值结果显示中心和表面温度分别为 $33.5753\,^\circ\mathrm C$ 和 $36.7856\,^\circ\mathrm C$，含水率分别为 $2.5500$ 和 $1.5102$。
+
+问题二从 $t=0$ 使用附录 3 的变物性，温度场在数小时内接近环境平台，而水分场仍保持显著径向梯度。问题三将“各处含水率均低于 $0.15$”转化为全域最大含水率约束下的首达时间问题，得到 $57.4742\,\mathrm h$。若改用横截面平均含水率判停，时间为 $36.0149\,\mathrm h$，相对全域判据低估 $37.337\%$，且此时中心含水率仍为 $0.185838$。问题四采用 $r=sR(t)$ 的径向仿射收缩和材料坐标守恒方程，得到全域首达时间 $51.0922\,\mathrm h$，结束半径约为 $1.2000\,\mathrm{cm}$。相同 Q4 物性、固定半径的 $N=160$ 控制变量为 $129.8502\,\mathrm h$；约 $61\%$ 的差异只作模型内部几何对照。
+
+网格收敛、独立有限差分、解析传热参考、通量积分、时间容差、边界延拓和 Q4 物理距离输出映射审计均通过。本文的数值验证针对所选 PDE 的实现，不替代真实药材实验校准。
+
+\keywords{药材烘干\quad 径向传热传质\quad 有限体积法\quad 首达时间\quad 材料坐标\quad 收缩}
+\end{abstract}
+
+\section{问题重述与总体分析}
+
+药材在烘干过程中同时发生升温、内部水分迁移和外部传质。题目要求先求固定物性下的短时径向场，再考虑变物性全过程，进一步求满足各处含水率约束的最早时间，最后处理附件给定的径向收缩。
+
+四问的递进关系为
+\[
+\text{Q1 固定物性短时径向场}
+\rightarrow
+\text{Q2 变物性全过程耦合}
+\rightarrow
+\text{Q3 全域阈值首达时间}
+\rightarrow
+\text{Q4 给定径向收缩下的移动边界问题}.
+\]
+四问共用统一的一维径向有限体积和隐式时间积分框架，但不是同一状态的逐问接续。Q2、Q3 从 $t=0$ 起统一使用附录 3 的物性和初值，不能承接 Q1 的 $1800\,\mathrm{s}$ 状态。问题三本质上是“由给定时间求状态场的正问题”转化为“满足全域含水率约束的首达时间问题”。
+
+\section{统一假设、符号与边界条件}
+
+\subsection{基本假设}
+\begin{enumerate}
+\item 采用轴向均匀、忽略轴向梯度和端面通量的一维径向近似。初始长径比为 $25/4=6.25$，且题目输出沿径向距离组织；这提供了简化依据，但本文未用二维模型量化端部误差。
+\item 采用题目给出的经验物性闭合。热方程不显式包含蒸发潜热、水分携带焓和变形功，因此解释为有效热传导模型，而非完整变形多相总能量方程。
+\item 0--4 h 的环境温度和空气水分比线性插值；4 h 后主方案采用末小时 61 条观测的均值恒定延拓。
+\item Q4 使用附件给定的半径 $R(t)$，采用径向仿射收缩 $r=sR(t)$。附件没有 $L(t)$，故不拟合未知轴向长度，也不宣称真实长度全过程固定。
+\end{enumerate}
+
+\subsection{符号与边界}
+\begin{table}[htbp]
+\centering
+\caption{主要符号}
+\begin{tabular}{>{\centering\arraybackslash}p{0.23\linewidth}p{0.62\linewidth}}
+\toprule
+符号 & 含义\\
+\midrule
+$r$ & 当前真实物理径向坐标，向外为正\\
+$s=r/R(t)$ & Q4 材料坐标，$s=1$ 为当前表面\\
+$T(r,t)$ & 药材温度，单位 $^\circ\mathrm C$；Arrhenius 式中使用 $T+273.15$ K\\
+$X(r,t)$ & 干基含水率，$X=m_w/m_d$，单位 kg 水/kg 干物质\\
+$\rho_{\rm eff}$ & 题给经验有效体积密度，仅用于 $\rho_{\rm eff}c_p$\\
+$\rho_d$ & 干物质密度，用于 Q4 连续方程，不与 $\rho_{\rm eff}$ 混同\\
+$X_\infty^{\rm eff}$ & 附件空气水分比进入模型后的有效外部水分状态量\\
+$h,\beta$ & 换热系数和有效传质系数\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+初始条件为
+\[
+T(r,0)=28\,^\circ\mathrm C,\qquad X(r,0)=2.55.
+\]
+中心满足
+\[
+\partial_rT(0,t)=0,\qquad \partial_rX(0,t)=0,
+\]
+表面满足
+\[
+-k\partial_rT=h(T_s-T_\infty),\qquad
+-D\partial_rX=\beta(X_s-X_\infty^{\rm eff}).
+\]
+其中 $h=25\,\mathrm{W\,m^{-2}K^{-1}}$，$\beta=8\times10^{-7}\,\mathrm{m\,s^{-1}}$。$X_\infty^{\rm eff}$ 不被解释为药材热力学平衡含水率，因为题目没有给出吸附等温线。
+
+\section{统一控制方程与物性}
+
+固定半径问题采用
+\[
+\rho_{\rm eff}(X)c_p(X)\frac{\partial T}{\partial t}
+=\frac1r\frac{\partial}{\partial r}
+\left(rk(X)\frac{\partial T}{\partial r}\right),
+\]
+\[
+\frac{\partial X}{\partial t}
+=\frac1r\frac{\partial}{\partial r}
+\left(rD(T,X)\frac{\partial X}{\partial r}\right).
+\]
+Q1 中 $\rho,c_p,k$ 为常数且 $D=7\times10^{-9}\exp(-0.89/X)$，所以温度场与水分场按题给参数基本解耦。Q2/Q3 中
+\[
+\rho_{\rm eff}=650+128X,\quad
+c_p=1450+2736\frac{X}{X+1},\quad
+k=0.21+0.38\frac{X}{X+1},
+\]
+\[
+D=2.4\times10^{-3}
+\exp\left(-\frac{0.45}{X}-\frac{3850}{T+273.15}\right).
+\]
+Q4 中
+\[
+\rho_{\rm eff}=760+90X,\quad
+c_p=1850+2150\frac{X}{X+1},\quad
+k=0.12+0.20\frac{X}{X+1},
+\]
+\[
+D=4.2\times10^{-4}
+\exp\left(-\frac{0.30}{X}-\frac{3850}{T+273.15}\right).
+\]
+Q2/Q3 中 $X$ 通过热物性影响温度，$T,X$ 又通过 $D(T,X)$ 影响水分，形成题给经验物性驱动的间接双向耦合；本文不将其称为包含潜热和多相焓的完整热湿模型。
+
+\section{问题一：固定物性短时径向场}
+
+\subsection{问题分析与数值方法}
+问题一是固定圆柱域上 $0\le t\le1800\,\mathrm s$ 的初边值问题。关键难点是圆柱坐标中心的几何项以及 $D(X)$ 在表层形成的强梯度。采用柱坐标节点型有限体积法，中心使用半控制体积；时间积分采用隐式 BDF，生产网格为 $N=640$，相对容差 $10^{-9}$，最大步长 30 s。水分界面通量采用 Kirchhoff 积分形式。
+
+\subsection{无量纲分析与物理解释}
+以 $R=0.02\,\mathrm m$、$t=1800\,\mathrm s$ 为尺度，得到
+\[
+\alpha=\frac{k}{\rho c_p}=1.68855535\times10^{-7}\,\mathrm{m^2/s},
+\]
+\[
+D_0=7\times10^{-9}\exp(-0.89/2.55)
+=4.93765509\times10^{-9}\,\mathrm{m^2/s}.
+\]
+初始热--湿特征扩散率比（类 Lewis 数）为
+\[
+Le_0=\frac{\alpha}{D_0}=34.1975.
+\]
+热 Biot 数和初始传质 Biot 数分别为
+\[
+Bi_T=\frac{hR}{k}=1.3889,\qquad
+Bi_{X,0}=\frac{\beta R}{D_0}=3.2404.
+\]
+Fourier 数为
+\[
+Fo_T=\frac{\alpha t}{R^2}=0.75985,\qquad
+Fo_{X,0}=\frac{D_0t}{R^2}=0.0222194.
+\]
+两种 Biot 数均不小，不能采用空间均匀的集总模型；$Fo_T=O(1)$ 而 $Fo_{X,0}\ll1$，支持温度场与含水率场均采用径向 PDE。对应扩散长度为
+\[
+\sqrt{\alpha t}=1.7434\,\mathrm{cm},\qquad
+\sqrt{D_0t}=0.2981\,\mathrm{cm}.
+\]
+后者仅为特征扩散长度数量级，不是明确的干燥前沿。由于 $D=D(X)$，$Le_0$ 只表示初始特征比，不是全过程常数。
+
+\subsection{计算结果}
+\begin{table}[htbp]
+\centering
+\caption{问题一 $1800\,\mathrm s$ 典型结果}
+\begin{tabular}{lrr}
+\toprule
+位置 & 温度/$^\circ\mathrm C$ & 含水率\\
+\midrule
+中心 $r=0$ & 33.5753 & 2.5500\\
+表面 $r=2.0\,\mathrm{cm}$ & 36.7856 & 1.5102\\
+\bottomrule
+\end{tabular}
+\end{table}
+结果表明预热 30 min 内热量已明显向中心传播，而显著水分迁移主要集中在近表层，形成明显外干内湿径向梯度。温度场趋于均匀的速度明显快于含水率场。图 \ref{fig:profiles} 可用于展示不同时间的径向剖面。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{../outputs/figures/a_profiles.png}
+\caption{Q1--Q4 典型径向温度与含水率剖面}
+\label{fig:profiles}
+\end{figure}
+
+\section{问题二：变物性全过程耦合}
+
+\subsection{问题分析与求解}
+问题二从 $t=0$ 起使用附录 3 的变物性，不能接续问题一的 $1800\,\mathrm s$ 状态。采用 $N=320$、隐式 BDF、相对容差 $10^{-7}$、温度绝对容差 $10^{-7}$、含水率绝对容差 $10^{-9}$、最大步长 120 s。输出覆盖全过程的 1 s 规定时间网格。
+
+\subsection{前 3 h 结果}
+\begin{table}[htbp]
+\centering
+\caption{问题二前 3 h 中心与表面结果}
+\begin{tabular}{rrrrr}
+\toprule
+$t$/h & 中心 $T$/$^\circ\mathrm C$ & 表面 $T$/$^\circ\mathrm C$ & 中心 $X$ & 表面 $X$\\
+\midrule
+0.5 & 32.1892 & 35.4131 & 2.5499 & 1.6486\\
+1.0 & 40.3816 & 42.9976 & 2.5257 & 1.4711\\
+1.5 & 45.8468 & 47.1401 & 2.3861 & 1.3476\\
+2.0 & 48.4502 & 49.0034 & 2.1709 & 1.2311\\
+2.5 & 49.4670 & 49.6607 & 1.9566 & 1.1166\\
+3.0 & 49.8495 & 49.9664 & 1.7662 & 1.0081\\
+\bottomrule
+\end{tabular}
+\end{table}
+温度场较快接近环境平台，而水分场仍保持明显径向梯度，说明全过程中热响应时间尺度远短于水分均匀化时间尺度。图 \ref{fig:curves} 可用于展示全过程中心、表面和平均状态的演化。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{../outputs/figures/a_drying_curves.png}
+\caption{典型位置温度与含水率随时间变化}
+\label{fig:curves}
+\end{figure}
+
+\section{问题三：全域阈值首达时间}
+
+\subsection{判停条件}
+问题三不是单一时刻的场值，而是满足“各处含水率均低于 0.15”的最早时间。定义事件函数
+\[
+g(t)=\max_r X(r,t)-0.15,
+\]
+求其首次下降到零的时刻。算法始终检查全域最大值；中心最慢是数值求解后的规律，不是预先写死的判停条件。
+
+\subsection{结果与平均判据对照}
+\begin{table}[htbp]
+\centering
+\caption{问题三平均判据与全域判据}
+\begin{tabular}{lrrrr}
+\toprule
+判据 & 时间/h & 提前/h & 相对低估 & 交点处另一指标\\
+\midrule
+$\bar X<0.15$ & 36.014928 & 21.459251 & 37.337\% & $\max_rX=0.185838$\\
+$\max_rX<0.15$ & 57.474179 & -- & -- & $\bar X=0.124292$\\
+\bottomrule
+\end{tabular}
+\end{table}
+因此平均判据会过早停止，正式停机必须检查全域最大含水率。$57.474179\,\mathrm h$ 是等号交点的连续时间；严格不等式在交点之后成立，秒级差异不应解释为真实工艺精度。
+
+\subsection{动态传质 Biot 数}
+采用
+\[
+Bi_X(t)=\frac{\beta R(t)}{D_{\rm char}(t)},
+\]
+其中 $D_{\rm char}$ 分别取中心状态、表面状态和面积平均状态对应的扩散系数。Q3 在 0--4 h 的三种定义约为 1.28--2.88，说明早期内外传质阻力同量级但内部梯度不可忽略；中后期中心和平均状态的 $Bi_X$ 增大，表面因低含水率导致的局部 $D$ 降低而出现更高数值。结合 $\beta$ 正负 10\% 灵敏度使终止时间变化约为 $+1.280\%/-1.004\%$，本文采用谨慎表述：在当前模型和参数邻域内主要受内部扩散限制，外部传质仍有影响；不称为全程完全内部扩散控制。
+
+\section{问题四：径向收缩下的移动边界}
+
+\subsection{材料坐标与守恒推导}
+采用径向仿射收缩
+\[
+r=sR(t),\qquad 0\le s\le1.
+\]
+干物质和水分连续方程分别为
+\[
+\partial_t\rho_d+\nabla\cdot(\rho_d\mathbf v)=0,
+\]
+\[
+\partial_t(\rho_dX)+\nabla\cdot(\rho_dX\mathbf v+\mathbf j)=0,
+\qquad \mathbf j=-\rho_dD\nabla X.
+\]
+展开第二式并利用第一式抵消，得到
+\[
+\rho_d\frac{DX}{Dt}=\nabla\cdot(\rho_dD\nabla X).
+\]
+因此纯几何收缩且无传质时 $DX/Dt=0$，不存在额外的 $-2R'X/R$ 压缩项。若 $\rho_d$ 在截面内均匀，材料坐标下水分方程为
+\[
+\left.\frac{\partial X}{\partial t}\right|_s
+=\frac1{R(t)^2s}\frac{\partial}{\partial s}
+\left(sD\frac{\partial X}{\partial s}\right).
+\]
+题给经验物性闭合下，温度方程为
+\[
+\rho_{\rm eff}c_p\left.\frac{\partial T}{\partial t}\right|_s
+=\frac1{R(t)^2s}\frac{\partial}{\partial s}
+\left(sk\frac{\partial T}{\partial s}\right).
+\]
+表面条件为
+\[
+-D\frac{\partial X}{\partial s}=R\beta(X_s-X_\infty^{\rm eff}),\qquad
+-k\frac{\partial T}{\partial s}=Rh(T_s-T_\infty),
+\]
+中心仍为零梯度。热方程是经验物性闭合下的有效热传导模型，不宣称完整变形多相总能量守恒。
+
+\subsection{数值求解、输出坐标与结果}
+Q4 使用 $N=320$、隐式 BDF、Kirchhoff 通量和全域事件定位。固定距离列表示当前真实物理半径 $r$，不是固定材料坐标 $s$。当 $r_j\le R(t)$ 时先取 $s_j=r_j/R(t)$ 再插值；当 $r_j>R(t)$ 时留空；表面列独立取 $s=1,\ r=R(t)$。
+
+\begin{table}[htbp]
+\centering
+\caption{问题四判停与固定半径控制变量}
+\begin{tabular}{lrrl}
+\toprule
+情形 & 时间/h & 结束半径/cm & 说明\\
+\midrule
+平均 $\bar X<0.15$ & 34.971034 & -- & 此时 $\max_rX=0.197498$\\
+收缩模型 $\max_rX<0.15$ & 51.092152 & 1.2000 & 正式结果，$N=320$\\
+固定半径 Q4 物性 & 129.8502 & 2.0000 & 内部控制变量，$N=160$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+收缩模型相对于固定半径控制变量表现出约 61\% 的模型内部时间差异。材料坐标方程表明，其直接机制是内部扩散算子随 $1/R(t)^2$ 增强、表面交换项随 $1/R(t)$ 增强；该解释不依赖未知 $L(t)$，也不能直接用 Q3 与 Q4 的时间差量化收缩效应。
+
+\section{统一数值验证与敏感性分析}
+
+\subsection{网格与时间积分}
+\begin{table}[htbp]
+\centering
+\caption{Q3/Q4 网格收敛}
+\begin{tabular}{rrr}
+\toprule
+$N$ & Q3/h & Q4/h\\
+\midrule
+80 & 57.476770096 & 51.094440142\\
+160 & 57.474711115 & 51.092610690\\
+320 & 57.474179200 & 51.092151651\\
+\bottomrule
+\end{tabular}
+\end{table}
+从 $N=160$ 到 $N=320$ 的变化约为 1.91 s 和 1.65 s，这是收敛证据而非严格误差上界。Q1 已升级为 $N=640$，但指定水分点仍有少量四位小数变化，不能宣称整张 1 s 表格的末位均有数学保证。
+
+\subsection{独立校验与敏感性}
+常系数圆柱传热 Bessel 级数、独立有限差分/Radau、独立水分通量积分、时间容差加严和 Q4 物理距离坐标审计均通过。这些检查验证所选 PDE 的数值实现，不替代实验验证。
+
+4 h 后末小时均值延拓为主方案；若改为最后观测值保持，Q3 和 Q4 分别提前 18.2773 min 和 16.0680 min，明显大于网格加密带来的秒级差异，因此长期环境延拓是主要模型不确定性之一。线性插值与 PCHIP 对 Q3/Q4 阈值时间的差异分别为 0.010079 s 和 0.026206 s，主方案保留简单的线性插值。
+
+\section{模型优点、局限与结论}
+
+\subsection{模型优点}
+\begin{enumerate}
+\item 四问使用统一的一维径向非线性传热传质框架，问题递进关系清晰。
+\item Q3 将全域达标转化为最大内部含水率约束下的首达时间问题。
+\item Q4 通过材料坐标和干物质连续方程建立径向收缩下的干基含水率守恒模型。
+\item Kirchhoff 型积分通量改善低含水率强非线性扩散下的界面离散稳定性。
+\item 网格、独立实现、质量平衡、边界敏感性和输出映射审计构成多层数值验证。
+\end{enumerate}
+
+\subsection{模型局限}
+本文未引入 $z$ 方向，未拟合未知 $L(t)$；二维轴对称模型仅作为可选端部效应敏感性验证。未显式加入蒸发潜热、水分携带焓和变形功；没有吸附等温线，也没有药材内部温度和含水率实测数据用于校准。4 h 后环境需要延拓，阈值交点的秒级数字不代表真实工艺精度。经验 $\rho_{\rm eff}$ 不额外用于总体质量--几何严格闭合。
+
+\subsection{最终结论}
+\begin{itemize}
+\item Q1：热扩散显著快于初始水分扩散，预热阶段形成明显外干内湿径向梯度。
+\item Q2：变物性和 Arrhenius 项开启间接双向热湿耦合，但热场仍远快于水分场达到准稳态。
+\item Q3：全域首达时间为 $57.4742\,\mathrm h$；平均判据会提前停机并低估约 $37.34\%$。
+\item Q4：给定径向收缩下全域首达时间为 $51.0922\,\mathrm h$，结束半径约 $1.2000\,\mathrm{cm}$；固定半径控制变量的约 $61\%$ 差异仅是模型内部几何对照。
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{liang2024}
+Liang Q, He L, Tian Q Q, et al. Comparison of Freeze-Drying and Hot-Air Drying on the Appearance, Microscopic Characterization, and Ginsenosides Contents of the American Ginseng[J]. \emph{Chinese Medicine and Natural Products}, 2024, 4(2): e66--e75. DOI: 10.1055/s-0044-1787118.
+\bibitem{chun1985}
+Chun J K, Park H, Suh C S. The Drying Characteristics of Cooked-Ginseng Root and Its Shrinkage during Dehydration[J]. \emph{Journal of the Korean Society for Applied Biological Chemistry}, 1985, 28(3): 167--173.
+\bibitem{carslaw1959}
+Carslaw H S, Jaeger J C. \emph{Conduction of Heat in Solids}. Oxford: Clarendon Press, 1959.
+\end{thebibliography}
+
+\CumcmAIUsed{AI 用于论文结构整理、语言润色、公式排版和已有结果汇总；模型、参数、数值结果与验证均来自题面附件及项目生产文件，并由人工复核。}
+\end{document}

@@ -1,0 +1,58 @@
+[project]
+name = "CUMCM 2026"
+year = 2026
+problem_id = "A"
+problem_title = "药材的烘干问题"
+
+[reproducibility]
+random_seed = 202609
+float_tolerance = 1.0e-9
+
+[paths]
+raw_data = "data/raw"
+problem_a_raw = "data/raw/problem_A"
+processed_data = "data/processed"
+results = "outputs/results"
+figures = "outputs/figures"
+tables = "outputs/tables"
+diagrams = "outputs/diagrams"
+
+[plot]
+dpi = 300
+formats = ["png", "pdf", "svg"]
+math_fontset = "stix"
+sans_serif_fonts = ["Microsoft YaHei", "SimHei", "Arial Unicode MS", "DejaVu Sans"]
+
+[validation]
+require_finite_results = true
+require_nonempty_artifacts = true
+
+[expected_outputs]
+results = ["run_manifest.json", "a_data_audit.json", "a_solution_summary.json", "a_validation.json", "a_paper_tables.json", "a_q1_fields.csv", "a_q2_fields.csv", "a_q3_fields.csv", "a_q4_fields.csv", "a_export_checks.json", "a_supplement_checks.json", "a_q1_grid_320_640.csv", "a_q4_mapping_audit.json", "a_stopping_and_biot_checks.json"]
+figures = ["a_input_audit.png", "a_input_audit.pdf", "a_input_audit.svg", "a_profiles.png", "a_profiles.pdf", "a_profiles.svg", "a_drying_curves.png", "a_drying_curves.pdf", "a_drying_curves.svg", "a_q3_moisture_surface.png", "a_q3_moisture_surface.pdf", "a_q3_moisture_surface.svg", "a_q4_moving_moisture_surface.png", "a_q4_moving_moisture_surface.pdf", "a_q4_moving_moisture_surface.svg", "a_q3_stopping_comparison.png", "a_q3_stopping_comparison.pdf", "a_q3_stopping_comparison.svg", "a_q4_radius_moisture.png", "a_q4_radius_moisture.pdf", "a_q4_radius_moisture.svg", "a_biot_dynamic.png", "a_biot_dynamic.pdf", "a_biot_dynamic.svg", "a_grid_convergence.png", "a_grid_convergence.pdf", "a_grid_convergence.svg", "a_environment_sensitivity.png", "a_environment_sensitivity.pdf", "a_environment_sensitivity.svg", "a_model_schematic.png", "a_model_schematic.pdf", "a_model_schematic.svg", "a_licorice_photo.jpeg"]
+tables = ["result1.xlsx", "result2.xlsx", "result3.xlsx", "result4.xlsx", "a_paper_tables.md", "a_threshold_times.csv", "result4_surface_positions.csv", "a_supplement_report.md", "a_stopping_and_biot_report.md"]
+diagrams = []
+
+[drying]
+radial_intervals = 320
+relative_tolerance = 1.0e-7
+absolute_temperature_tolerance = 1.0e-7
+absolute_moisture_tolerance = 1.0e-9
+max_time_step_s = 120.0
+maximum_duration_h = 168.0
+environment_extension = "last_hour_mean"
+environment_interpolation = "linear"
+initial_temperature_C = 28.0
+initial_moisture_dry_basis = 2.55
+initial_radius_m = 0.02
+length_m = 0.25
+heat_transfer_W_m2_K = 25.0
+mass_transfer_m_s = 8.0e-7
+target_moisture_dry_basis = 0.15
+
+[drying_q1]
+radial_intervals = 640
+relative_tolerance = 1.0e-9
+absolute_temperature_tolerance = 1.0e-9
+absolute_moisture_tolerance = 1.0e-11
+max_time_step_s = 30.0

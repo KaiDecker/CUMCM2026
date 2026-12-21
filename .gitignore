@@ -1,0 +1,72 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+*.egg-info/
+.DS_Store
+Thumbs.db
+~$*
+
+# Official inputs and third-party copies stay local
+/data/raw/problem_A/
+/archive/problem_statements/
+/docs/references/parisio-2016-stochastic-mpc-author-manuscript.pdf
+
+# Generated artifacts
+outputs/results/*
+outputs/figures/*
+outputs/tables/*
+outputs/diagrams/*
+!outputs/results/.gitkeep
+!outputs/figures/.gitkeep
+!outputs/tables/.gitkeep
+!outputs/diagrams/.gitkeep
+
+# Figures referenced by the final LaTeX source
+!outputs/figures/a_licorice_photo.jpeg
+!outputs/figures/a_problem_relation.jpg
+!outputs/figures/a_model_schematic.png
+!outputs/figures/environment_data.png
+!outputs/figures/a_q1_profiles.png
+!outputs/figures/a_q2_profiles.png
+!outputs/figures/a_q3_moisture_surface.png
+!outputs/figures/a_q3_stopping_comparison.png
+!outputs/figures/radius_data.png
+!outputs/figures/a_q4_moving_moisture_surface.png
+!outputs/figures/a_q4_radius_moisture.png
+!outputs/figures/support_files.png
+!outputs/figures/q1.png
+!outputs/figures/q2.png
+!outputs/figures/q3.png
+!outputs/figures/q4.png
+
+# Local scratch files
+work/*
+!work/.gitkeep
+
+# LaTeX build products and visual review caches
+paper/build/
+paper/tmp/
+paper/*.aux
+paper/*.bbl
+paper/*.bcf
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.run.xml
+paper/*.synctex.gz
+paper/*.toc
+paper/*.xdv
+paper/*.txt
+
+# Local screenshots and ad-hoc image drops at repository root
+/tmp/
+/*.png
+/*.jpg
+/*.jpeg

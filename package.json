@@ -1,0 +1,10 @@
+{
+  "name": "cumcm2026-diagrams",
+  "private": true,
+  "scripts": {
+    "diagrams": "node scripts/render_diagrams.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
